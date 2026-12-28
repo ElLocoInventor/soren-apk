@@ -7,7 +7,11 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.widget.*;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 public class MainActivity extends Activity {
 
@@ -50,7 +54,9 @@ public class MainActivity extends Activity {
         buscar.setText("🔍 BUSCAR");
         buscar.setOnClickListener(v -> {
             String q = buscador.getText().toString().trim();
-            if (!q.isEmpty()) abrir("https://www.google.com/search?q=" + Uri.encode(q));
+            if (!q.isEmpty()) {
+                abrir("https://www.google.com/search?q=" + Uri.encode(q));
+            }
         });
         layout.addView(buscar);
 
