@@ -1,152 +1,113 @@
 package com.soren.app;
-
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
+import java.net.URLEncoder;
 
 public class MainActivity extends Activity {
+    WebView web;
+    EditText input;
 
-    @Override
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
-        mostrarInicio();
+    String home() {
+        return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+        + "<style>body{margin:0;font-family:sans-serif;color:white;text-align:center;background:linear-gradient(180deg,#2e1065,#05030d);min-height:100vh}"
+        + "h1{font-size:52px;letter-spacing:6px;margin:70px 0 5px;text-shadow:0 0 35px #a78bfa}"
+        + "p{opacity:.85}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:28px}"
+        + "a{color:white;text-decoration:none;background:#ffffff1c;border:1px solid #ffffff33;border-radius:22px;padding:26px 8px;font-size:19px}</style></head><body>"
+        + "<h1>SOREN</h1><p>Tu navegador. Sin Google. Sin rastreo.</p><div class='grid'>"
+        + "<a href='https://www.youtube.com'>▶️<br>Videos</a>"
+        + "<a href='https://listado.mercadolibre.cl/'>🛍️<br>Tienda</a>"
+        + "<a href='https://es.wikipedia.org'>📖<br>Leer</a>"
+        + "<a href='https://www.tiktok.com'>🎵<br>TikTok</a>"
+        + "</div></body></html>";
     }
 
-    private void mostrarInicio() {
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(48, 64, 48, 48);
-        layout.setBackgroundColor(Color.parseColor("#0B0B12"));
-        scroll.addView(layout);
-
-        TextView titulo = new TextView(this);
-        titulo.setText("SOREN");
-        titulo.setTextSize(42);
-        titulo.setTextColor(Color.WHITE);
-        titulo.setTypeface(Typeface.DEFAULT_BOLD);
-        titulo.setGravity(Gravity.CENTER);
-        layout.addView(titulo);
-
-        TextView subtitulo = new TextView(this);
-        subtitulo.setText("Llegó el rival 😎");
-        subtitulo.setTextSize(18);
-        subtitulo.setTextColor(Color.parseColor("#B8B8D0"));
-        subtitulo.setGravity(Gravity.CENTER);
-        subtitulo.setPadding(0, 8, 0, 40);
-        layout.addView(subtitulo);
-
-        EditText buscador = new EditText(this);
-        buscador.setHint("¿Qué querís buscar?");
-        buscador.setHintTextColor(Color.GRAY);
-        buscador.setTextColor(Color.WHITE);
-        buscador.setBackgroundColor(Color.parseColor("#1C1C2E"));
-        buscador.setPadding(32, 32, 32, 32);
-        layout.addView(buscador);
-
-        Button buscar = new Button(this);
-        buscar.setText("🔍 BUSCAR");
-        buscar.setOnClickListener(v -> {
-            String q = buscador.getText().toString().trim();
-            if (q.isEmpty()) {
-                mostrarError();
-            } else {
-                abrir("https://www.google.com/search?q=" + Uri.encode(q));
-            }
-        });
-        layout.addView(buscar);
-
-        String[][] apps = {
-            {"▶️ YouTube", "https://www.youtube.com"},
-            {"🎵 TikTok", "https://www.tiktok.com"},
-            {"📸 Instagram", "https://www.instagram.com"},
-            {"💬 Discord", "https://discord.com/app"},
-            {"🟢 WhatsApp", "https://web.whatsapp.com"},
-            {"🎧 Spotify", "https://open.spotify.com"},
-            {"🟣 Twitch", "https://www.twitch.tv"},
-            {"🎮 Roblox", "https://www.roblox.com"}
-        };
-
-        for (String[] app : apps) {
-            Button boton = new Button(this);
-            boton.setText(app[0]);
-            boton.setTextSize(18);
-            boton.setTextColor(Color.WHITE);
-            boton.setBackgroundColor(Color.parseColor("#1C1C2E"));
-            boton.setPadding(0, 36, 0, 36);
-            boton.setOnClickListener(v -> abrir(app[1]));
-
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            params.setMargins(0, 20, 0, 0);
-            layout.addView(boton, params);
+    void buscar(String q) {
+        q = q.trim();
+        if (q.isEmpty()) return;
+        String low = q.toLowerCase();
+        if (low.contains("porno") || low.contains("xxx") || low.contains("onlyfans") || low.contains("hentai")) {
+            web.loadDataWithBaseURL(null, "<html><body style='background:#0b0714;color:white;font-family:sans-serif;text-align:center;padding-top:80px'><h1>🛡️ SOREN TE PROTEGE</h1><p>Contenido bloqueado. Soren es limpio.</p></body></html>", "text/html", "UTF-8", null);
+            return;
         }
-
-        setContentView(scroll);
-    }
-
-    private void mostrarError() {
-        FrameLayout pantalla = new FrameLayout(this);
-        pantalla.setBackgroundColor(Color.BLACK);
-
-        int idImagen = getResources().getIdentifier(
-            "fondo_error", "drawable", getPackageName());
-
-        if (idImagen != 0) {
-            ImageView fondo = new ImageView(this);
-            fondo.setImageResource(idImagen);
-            fondo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            pantalla.addView(fondo, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
-        } else {
-            TextView aviso = new TextView(this);
-            aviso.setText("⚠️ ERROR\nAlgo salió mal");
-            aviso.setTextSize(32);
-            aviso.setTextColor(Color.WHITE);
-            aviso.setGravity(Gravity.CENTER);
-            pantalla.addView(aviso, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
+        if (q.contains(".") && !q.contains(" ")) {
+            web.loadUrl(q.startsWith("http") ? q : "https://" + q);
+            return;
         }
-
-        Button regresar = new Button(this);
-        regresar.setText("⬅️ REGRESAR");
-        regresar.setTextSize(20);
-        regresar.setTextColor(Color.WHITE);
-        regresar.setBackgroundColor(Color.parseColor("#1C1C2E"));
-        regresar.setPadding(0, 40, 0, 40);
-        regresar.setOnClickListener(v -> mostrarInicio());
-
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT);
-        params.gravity = Gravity.BOTTOM;
-        params.setMargins(48, 0, 48, 64);
-        pantalla.addView(regresar, params);
-
-        setContentView(pantalla);
-    }
-
-    private void abrir(String url) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch (ActivityNotFoundException e) {
-            mostrarError();
-        }
+            String e = URLEncoder.encode(q, "UTF-8");
+            String html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+            + "<style>body{margin:0;padding:24px;font-family:sans-serif;color:white;background:linear-gradient(180deg,#2e1065,#05030d);min-height:100vh}"
+            + "h1{letter-spacing:4px}h1 span{color:#67e8f9}a{display:block;color:white;text-decoration:none;background:#ffffff18;border:1px solid #ffffff2c;border-radius:18px;padding:18px;margin:12px 0}"
+            + "small{opacity:.75}</style></head><body><h1>SOREN <span>SEARCH</span></h1><p>Resultados para: " + q + "</p>"
+            + "<a href='https://es.wikipedia.org/wiki/Especial:Buscar?search=" + e + "'><b>📖 Wikipedia</b><br><small>Información de " + q + "</small></a>"
+            + "<a href='https://www.youtube.com/results?search_query=" + e + "'><b>▶️ YouTube</b><br><small>Videos de " + q + "</small></a>"
+            + "<a href='https://www.tiktok.com/search?q=" + e + "'><b>🎵 TikTok</b><br><small>Videos cortos de " + q + "</small></a>"
+            + "<a href='https://listado.mercadolibre.cl/" + e + "'><b>🛍️ Mercado Libre</b><br><small>Comprar " + q + "</small></a>"
+            + "</body></html>";
+            web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+        } catch (Exception ex) {}
+    }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#0b0714"));
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setPadding(18, 28, 18, 14);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView logo = new TextView(this);
+        logo.setText("SOREN ");
+        logo.setTextColor(Color.WHITE);
+        logo.setTextSize(19);
+        bar.addView(logo);
+
+        input = new EditText(this);
+        input.setHint("Buscar en Soren");
+        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Color.LTGRAY);
+        input.setSingleLine(true);
+        bar.addView(input, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+        Button go = new Button(this);
+        go.setText("Ir");
+        go.setOnClickListener(v -> buscar(input.getText().toString()));
+        bar.addView(go);
+        root.addView(bar);
+
+        web = new WebView(this);
+        web.setWebViewClient(new WebViewClient());
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        input.setOnKeyListener((v, code, ev) -> {
+            if (code == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN) {
+                buscar(input.getText().toString());
+                return true;
+            }
+            return false;
+        });
+
+        setContentView(root);
+        web.loadDataWithBaseURL(null, home(), "text/html", "UTF-8", null);
+    }
+
+    @Override public void onBackPressed() {
+        if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
     }
 }
