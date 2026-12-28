@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -23,7 +24,7 @@ public class MainActivity extends Activity {
         + "h1{font-size:52px;letter-spacing:6px;margin:70px 0 5px;text-shadow:0 0 35px #a78bfa}"
         + "p{opacity:.85}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:28px}"
         + "a{color:white;text-decoration:none;background:#ffffff1c;border:1px solid #ffffff33;border-radius:22px;padding:26px 8px;font-size:19px}</style></head><body>"
-        + "<h1>SOREN</h1><p>Tu navegador. Sin Google. Sin rastreo.</p><div class='grid'>"
+        + "<h1>SOREN</h1><p>Tu navegador. Gratis. Sin Google. Sin rastreo.</p><div class='grid'>"
         + "<a href='https://www.youtube.com'>▶️<br>Videos</a>"
         + "<a href='https://listado.mercadolibre.cl/'>🛍️<br>Tienda</a>"
         + "<a href='https://es.wikipedia.org'>📖<br>Leer</a>"
@@ -31,12 +32,65 @@ public class MainActivity extends Activity {
         + "</div></body></html>";
     }
 
+    boolean esPago(String url) {
+        if (url == null) return false;
+        String u = url.toLowerCase();
+        return u.contains("pay.google.com")
+            || u.contains("payments.google.com")
+            || u.contains("play.google.com/store/payment")
+            || u.contains("youtube.com/premium")
+            || u.contains("youtube.com/paid_memberships");
+    }
+
+    boolean esPirata(String texto) {
+        if (texto == null) return false;
+        String u = texto.toLowerCase();
+        return u.contains("piratear")
+            || u.contains("pirateado")
+            || u.contains("pirateada")
+            || u.contains("descargar crack")
+            || u.contains("juego crack")
+            || u.contains("crackeado")
+            || u.contains("keygen")
+            || u.contains("torrent")
+            || u.contains("magnet:?")
+            || u.contains("peliculas gratis completas")
+            || u.contains("películas gratis completas")
+            || u.contains("ver peliculas gratis online")
+            || u.contains("descargar juegos gratis completos")
+            || u.contains("apk mod")
+            || u.contains("mod apk")
+            || u.contains("hackear cuenta")
+            || u.contains("robux gratis")
+            || u.contains("v-bucks gratis")
+            || u.contains("diamantes gratis");
+    }
+
+    void mostrarPagina(String titulo, String mensaje) {
+        web.loadDataWithBaseURL(null,
+            "<html><body style='background:#0b0714;color:white;font-family:sans-serif;text-align:center;padding:80px 24px'>"
+            + "<h1>" + titulo + "</h1><p>" + mensaje + "</p>"
+            + "</body></html>", "text/html", "UTF-8", null);
+    }
+
+    void mostrarGratis() {
+        mostrarPagina("🦅 SOREN ES GRATIS",
+            "Bloqueamos esa pantalla de pago.<br><br>No tienes que pagar nada para usar Soren.");
+    }
+
+    void mostrarPirata() {
+        mostrarPagina("🛡️ SOREN TE PROTEGE",
+            "Bloqueamos esa página de piratería.<br><br>Soren es limpio: sin juegos pirateados, sin películas pirateadas y sin cracks.");
+    }
+
     void buscar(String q) {
         q = q.trim();
         if (q.isEmpty()) return;
         String low = q.toLowerCase();
+        if (esPago(low)) { mostrarGratis(); return; }
+        if (esPirata(low)) { mostrarPirata(); return; }
         if (low.contains("porno") || low.contains("xxx") || low.contains("onlyfans") || low.contains("hentai")) {
-            web.loadDataWithBaseURL(null, "<html><body style='background:#0b0714;color:white;font-family:sans-serif;text-align:center;padding-top:80px'><h1>🛡️ SOREN TE PROTEGE</h1><p>Contenido bloqueado. Soren es limpio.</p></body></html>", "text/html", "UTF-8", null);
+            mostrarPagina("🛡️ SOREN TE PROTEGE", "Contenido bloqueado. Soren es limpio.");
             return;
         }
         if (q.contains(".") && !q.contains(" ")) {
@@ -88,7 +142,22 @@ public class MainActivity extends Activity {
         root.addView(bar);
 
         web = new WebView(this);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if (esPago(url)) { mostrarGratis(); return true; }
+                if (esPirata(url)) { mostrarPirata(); return true; }
+                return false;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (esPago(url)) { mostrarGratis(); return true; }
+                if (esPirata(url)) { mostrarPirata(); return true; }
+                return false;
+            }
+        });
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
