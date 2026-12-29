@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
 
     boolean bloqueadoPorEscudo(String url) {
         if (url == null) return false;
-        if (EscudoSoren.debeExpulsar(url)) return true;
+        if (EscudoSoren.debeExpulsar()) return true;
         return !EscudoSoren.esSeguro(url);
     }
 
@@ -206,7 +206,7 @@ public class MainActivity extends Activity {
         String low = q.toLowerCase();
         if (esPago(low)) { mostrarGratis(); return; }
         if (esPirata(low)) { mostrarPirata(); return; }
-        if (EscudoSoren.debeExpulsar(low)) { mostrarEscudo(); return; }
+        if (EscudoSoren.debeExpulsar()) { mostrarEscudo(); return; }
         if (low.contains("porno") || low.contains("xxx") || low.contains("onlyfans") || low.contains("hentai")) {
             mostrarPagina("🛡️ SOREN TE PROTEGE", "Contenido bloqueado. Soren es limpio.");
             return;
