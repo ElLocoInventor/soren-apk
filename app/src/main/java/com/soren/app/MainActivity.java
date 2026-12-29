@@ -31,19 +31,15 @@ public class MainActivity extends Activity {
         return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
         + "<style>*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}"
         + "body{background:#05030d;color:white;overflow:hidden}"
-        + ".app{position:fixed;inset:0;background:url('IMG-20261228-WA0441.webp') center/100% 100% no-repeat}"
+        + ".app{position:fixed;inset:0;background:url('IMG-20261229-WA0012.webp') center/100% 100% no-repeat}"
         + ".zona{position:absolute;display:block;background:transparent;border:0;cursor:pointer}"
         + ".zona:active{background:#ffffff22;border-radius:24px}"
-        + "form{position:absolute;left:5%;top:43.2%;width:90%;height:7.2%;display:flex}"
-        + "input{flex:1;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:0 10px 0 15%;min-width:0;text-shadow:0 1px 8px #000}"
-        + "input::placeholder{color:#ffffffdd}"
-        + "form button{width:17%;background:transparent;border:0;cursor:pointer}"
-        + ".videos{left:3%;top:52.3%;width:23%;height:11.5%}"
-        + ".tienda{left:27%;top:52.3%;width:23%;height:11.5%}"
-        + ".leer{left:51%;top:52.3%;width:23%;height:11.5%}"
-        + ".mas{left:75%;top:52.3%;width:23%;height:11.5%}"
-        + ".favoritos{left:4%;top:68%;width:45%;height:16.5%}"
-        + ".historial{left:51%;top:68%;width:45%;height:16.5%}"
+        + "form{position:absolute;left:6%;top:35.3%;width:88%;height:5.8%;display:flex}"
+        + "input{flex:1;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:0 10px 0 16%;min-width:0;text-shadow:0 1px 8px #000}"
+        + "input::placeholder{color:transparent}"
+        + "form button{width:15%;background:transparent;border:0;cursor:pointer}"
+        + ".favoritos{left:5%;top:42.3%;width:43%;height:15.5%}"
+        + ".historial{left:52%;top:42.3%;width:43%;height:15.5%}"
         + ".inicio{left:0;top:88%;width:25%;height:12%}"
         + ".explorar{left:25%;top:88%;width:25%;height:12%}"
         + ".fav2{left:50%;top:88%;width:25%;height:12%}"
@@ -54,11 +50,7 @@ public class MainActivity extends Activity {
         + ".screen a{display:block;color:white;text-decoration:none;background:#ffffff14;border:1px solid #ffffff2a;border-radius:20px;padding:16px;margin:12px 0;font-size:17px;text-align:left}"
         + "</style></head><body>"
         + "<div class='app'>"
-        + "<form onsubmit='go(event)'><input id='q' autocomplete='off' placeholder='A⃨q⃨u⃨í c⃨o⃨m⃨i⃨e⃨n⃨z⃨a⃨ t⃨u⃨ h⃨i⃨s⃨t⃨o⃨r⃨i⃨a⃨...'><button aria-label='Buscar'></button></form>"
-        + "<a class='zona videos' href='https://www.youtube.com'></a>"
-        + "<a class='zona tienda' href='https://listado.mercadolibre.cl/'></a>"
-        + "<a class='zona leer' href='https://es.wikipedia.org'></a>"
-        + "<button class='zona mas' onclick=\"show('menu')\"></button>"
+        + "<form onsubmit='go(event)'><input id='q' autocomplete='off'><button aria-label='Buscar'></button></form>"
         + "<button class='zona favoritos' onclick=\"show('favs')\"></button>"
         + "<button class='zona historial' onclick='verHistorial()'></button>"
         + "<button class='zona inicio' onclick='location.reload()'></button>"
@@ -311,6 +303,16 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         irHome();
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        if (web != null) { web.onPause(); web.pauseTimers(); }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) { web.onResume(); web.resumeTimers(); }
     }
 
     @Override public void onBackPressed() {
