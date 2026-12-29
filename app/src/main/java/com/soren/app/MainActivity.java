@@ -1,6 +1,7 @@
 package com.soren.app;
 import com.soren.app.seguridad.EscudoSoren;
 import com.soren.app.motor.MotorSoren;
+import com.soren.app.live.SorenLive;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -306,6 +307,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         irHome();
+        SorenLive.revisar(this);
     }
 
     @Override protected void onPause() {
