@@ -1,5 +1,6 @@
 package com.soren.app;
 import com.soren.app.seguridad.EscudoSoren;
+import com.soren.app.motor.MotorSoren;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -17,7 +18,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.net.URLDecoder;
-import java.net.URLEncoder;
 
 public class MainActivity extends Activity {
     WebView web;
@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         + "<button class='zona mas2' onclick=\"show('menu')\"></button>"
         + "</div>"
         + "<div id='menu' class='screen'><h1>Más</h1>"
+        + "<a href='soren://bots'>🤖 Soren Bots</a>"
         + "<a href='https://www.tiktok.com'>🎵 TikTok</a><a href='https://www.instagram.com'>📸 Instagram</a>"
         + "<a href='https://open.spotify.com'>🎧 Spotify</a><a href='https://www.pinterest.com'>📌 Pinterest</a>"
         + "<a href='https://github.com'>🐙 GitHub</a><a href='https://discord.com'>💬 Discord</a>"
@@ -139,7 +140,8 @@ public class MainActivity extends Activity {
 
     void mostrarPagina(String titulo, String mensaje) {
         web.loadDataWithBaseURL(null,
-            "<html><body style='background:#0b0714;color:white;font-family:sans-serif;text-align:center;padding:80px 24px'>"
+            "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head>"
+            + "<body style='background:#0b0714;color:white;font-family:sans-serif;text-align:center;padding:80px 24px'>"
             + "<h1>" + titulo + "</h1><p>" + mensaje + "</p>"
             + "<p><a href='soren://home' style='color:#67e8f9'>Volver al inicio</a></p>"
             + "</body></html>", "text/html", "UTF-8", null);
@@ -166,6 +168,19 @@ public class MainActivity extends Activity {
     boolean manejar(String url) {
         if (url == null) return false;
         if (url.startsWith("soren://home")) { corrigiendo = false; irHome(); return true; }
+        if (url.startsWith("soren://bots")) {
+            mostrarPagina("🤖 SOREN BOTS", "Crea bots para Discord facil, rapido y gratis.<br><br>Pagina en construccion por el Motor Soren.");
+            return true;
+        }
+        if (url.startsWith("soren://aprender")) {
+            mostrarPagina("📚 SOREN APRENDER", "Tareas y estudio.<br><br>Pagina en construccion.");
+            return true;
+        }
+        if (url.startsWith("soren://juegos")) {
+            mostrarPagina("🎮 SOREN JUEGOS", "Juegos limpios.<br><br>Pagina en construccion.");
+            return true;
+        }
+        if (url.startsWith("soren://favoritos")) { corrigiendo = false; irHome(); return true; }
         if (url.startsWith("soren://reintentar")) {
             mostrandoError = false;
             if (!ultimaUrl.isEmpty()) web.loadUrl(ultimaUrl); else irHome();
@@ -211,20 +226,8 @@ public class MainActivity extends Activity {
             web.loadUrl(url);
             return;
         }
-        try {
-            String e = URLEncoder.encode(q, "UTF-8");
-            String html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            + "<style>body{margin:0;padding:24px;font-family:sans-serif;color:white;background:linear-gradient(180deg,#2e1065,#05030d);min-height:100vh}"
-            + "h1{letter-spacing:4px}h1 span{color:#67e8f9}a{display:block;color:white;text-decoration:none;background:#ffffff18;border:1px solid #ffffff2c;border-radius:18px;padding:18px;margin:12px 0}"
-            + "small{opacity:.75}</style></head><body><h1>SOREN <span>SEARCH</span></h1><p>Resultados para: " + q + "</p>"
-            + "<a href='https://es.wikipedia.org/wiki/Especial:Buscar?search=" + e + "'><b>📖 Wikipedia</b><br><small>Información de " + q + "</small></a>"
-            + "<a href='https://www.youtube.com/results?search_query=" + e + "'><b>▶️ YouTube</b><br><small>Videos de " + q + "</small></a>"
-            + "<a href='https://www.tiktok.com/search?q=" + e + "'><b>🎵 TikTok</b><br><small>Videos cortos de " + q + "</small></a>"
-            + "<a href='https://listado.mercadolibre.cl/" + e + "'><b>🛍️ Mercado Libre</b><br><small>Comprar " + q + "</small></a>"
-            + "<a href='soren://home'><b>🏠 Volver a tu diseño</b></a>"
-            + "</body></html>";
-            web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
-        } catch (Exception ex) {}
+        // Motor original de Soren, sin Google
+        web.loadDataWithBaseURL(null, MotorSoren.buscarHtml(q), "text/html", "UTF-8", null);
     }
 
     @Override protected void onCreate(Bundle b) {
