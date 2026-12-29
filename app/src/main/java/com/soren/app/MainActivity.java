@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.View;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -13,24 +14,77 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.net.URLDecoder;
 import java.net.URLEncoder;
 
 public class MainActivity extends Activity {
     WebView web;
     EditText input;
+    LinearLayout bar;
 
     String home() {
         return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
-        + "<style>body{margin:0;font-family:sans-serif;color:white;text-align:center;background:linear-gradient(180deg,#2e1065,#05030d);min-height:100vh}"
-        + "h1{font-size:52px;letter-spacing:6px;margin:70px 0 5px;text-shadow:0 0 35px #a78bfa}"
-        + "p{opacity:.85}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:28px}"
-        + "a{color:white;text-decoration:none;background:#ffffff1c;border:1px solid #ffffff33;border-radius:22px;padding:26px 8px;font-size:19px}</style></head><body>"
-        + "<h1>SOREN</h1><p>Tu navegador. Gratis. Sin Google. Sin rastreo.</p><div class='grid'>"
-        + "<a href='https://www.youtube.com'>▶️<br>Videos</a>"
-        + "<a href='https://listado.mercadolibre.cl/'>🛍️<br>Tienda</a>"
-        + "<a href='https://es.wikipedia.org'>📖<br>Leer</a>"
-        + "<a href='https://www.tiktok.com'>🎵<br>TikTok</a>"
-        + "</div></body></html>";
+        + "<style>*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}"
+        + "body{background:#05030d;color:white;overflow:hidden}"
+        + ".app{position:fixed;inset:0;background:url('IMG-20261228-WA0441.webp') center/100% 100% no-repeat}"
+        + ".zona{position:absolute;display:block;background:transparent;border:0;cursor:pointer}"
+        + ".zona:active{background:#ffffff22;border-radius:24px}"
+        + "form{position:absolute;left:5%;top:43.2%;width:90%;height:7.2%;display:flex}"
+        + "input{flex:1;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:0 10px 0 15%;min-width:0;text-shadow:0 1px 8px #000}"
+        + "input::placeholder{color:#ffffffdd}"
+        + "form button{width:17%;background:transparent;border:0;cursor:pointer}"
+        + ".videos{left:3%;top:52.3%;width:23%;height:11.5%}"
+        + ".tienda{left:27%;top:52.3%;width:23%;height:11.5%}"
+        + ".leer{left:51%;top:52.3%;width:23%;height:11.5%}"
+        + ".mas{left:75%;top:52.3%;width:23%;height:11.5%}"
+        + ".favoritos{left:4%;top:68%;width:45%;height:16.5%}"
+        + ".historial{left:51%;top:68%;width:45%;height:16.5%}"
+        + ".inicio{left:0;top:88%;width:25%;height:12%}"
+        + ".explorar{left:25%;top:88%;width:25%;height:12%}"
+        + ".fav2{left:50%;top:88%;width:25%;height:12%}"
+        + ".mas2{left:75%;top:88%;width:25%;height:12%}"
+        + ".screen{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,#7c3aedcc,#0b0714 65%);z-index:99;padding:56px 20px 30px;overflow:auto;text-align:center}"
+        + ".screen h1{font-size:44px;margin:12px 0;text-shadow:0 0 50px #a78bfa}"
+        + ".screen>button{margin-top:30px;padding:14px 28px;font-size:16px;border:0;border-radius:999px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:white}"
+        + ".screen a{display:block;color:white;text-decoration:none;background:#ffffff14;border:1px solid #ffffff2a;border-radius:20px;padding:16px;margin:12px 0;font-size:17px;text-align:left}"
+        + "</style></head><body>"
+        + "<div class='app'>"
+        + "<form onsubmit='go(event)'><input id='q' autocomplete='off' placeholder='A⃨q⃨u⃨í c⃨o⃨m⃨i⃨e⃨n⃨z⃨a⃨ t⃨u⃨ h⃨i⃨s⃨t⃨o⃨r⃨i⃨a⃨...'><button aria-label='Buscar'></button></form>"
+        + "<a class='zona videos' href='https://www.youtube.com'></a>"
+        + "<a class='zona tienda' href='https://listado.mercadolibre.cl/'></a>"
+        + "<a class='zona leer' href='https://es.wikipedia.org'></a>"
+        + "<button class='zona mas' onclick=\"show('menu')\"></button>"
+        + "<button class='zona favoritos' onclick=\"show('favs')\"></button>"
+        + "<button class='zona historial' onclick='verHistorial()'></button>"
+        + "<button class='zona inicio' onclick='location.reload()'></button>"
+        + "<button class='zona explorar' onclick=\"document.getElementById('q').focus()\"></button>"
+        + "<button class='zona fav2' onclick=\"show('favs')\"></button>"
+        + "<button class='zona mas2' onclick=\"show('menu')\"></button>"
+        + "</div>"
+        + "<div id='menu' class='screen'><h1>Más</h1>"
+        + "<a href='https://www.tiktok.com'>🎵 TikTok</a><a href='https://www.instagram.com'>📸 Instagram</a>"
+        + "<a href='https://open.spotify.com'>🎧 Spotify</a><a href='https://www.pinterest.com'>📌 Pinterest</a>"
+        + "<a href='https://github.com'>🐙 GitHub</a><a href='https://discord.com'>💬 Discord</a>"
+        + "<button onclick=\"hide('menu')\">Volver</button></div>"
+        + "<div id='favs' class='screen'><h1>Favoritos</h1>"
+        + "<a href='https://www.youtube.com'>▶️ YouTube</a><a href='https://www.tiktok.com'>🎵 TikTok</a>"
+        + "<a href='https://www.instagram.com'>📸 Instagram</a><a href='https://listado.mercadolibre.cl/'>🛍️ Mercado Libre</a>"
+        + "<button onclick=\"hide('favs')\">Volver</button></div>"
+        + "<div id='hist' class='screen'><h1>Historial</h1><div id='lista'></div>"
+        + "<button onclick=\"hide('hist')\">Volver</button></div>"
+        + "<script>"
+        + "function show(id){document.getElementById(id).style.display='block'}"
+        + "function hide(id){document.getElementById(id).style.display='none'}"
+        + "function verHistorial(){let h=JSON.parse(localStorage.getItem('soren_hist')||'[]');"
+        + "document.getElementById('lista').innerHTML=h.length?h.map(x=>'<a href=\"soren://buscar?q='+encodeURIComponent(x)+'\">'+x+'</a>').join(''):'<p>Todavía no buscas nada.</p>';show('hist')}"
+        + "function go(e){e.preventDefault();let q=document.getElementById('q').value.trim();if(!q)return;"
+        + "let h=JSON.parse(localStorage.getItem('soren_hist')||'[]');h.unshift(q);localStorage.setItem('soren_hist',JSON.stringify(h.slice(0,20)));"
+        + "location.href='soren://buscar?q='+encodeURIComponent(q)}"
+        + "</script></body></html>";
+    }
+
+    void irHome() {
+        web.loadDataWithBaseURL("file:///android_asset/", home(), "text/html", "UTF-8", null);
     }
 
     boolean esPago(String url) {
@@ -71,6 +125,7 @@ public class MainActivity extends Activity {
         web.loadDataWithBaseURL(null,
             "<html><body style='background:#0b0714;color:white;font-family:sans-serif;text-align:center;padding:80px 24px'>"
             + "<h1>" + titulo + "</h1><p>" + mensaje + "</p>"
+            + "<p><a href='soren://home' style='color:#67e8f9'>Volver al inicio</a></p>"
             + "</body></html>", "text/html", "UTF-8", null);
     }
 
@@ -93,6 +148,19 @@ public class MainActivity extends Activity {
         if (url == null) return false;
         if (EscudoSoren.debeExpulsar(url)) return true;
         return !EscudoSoren.esSeguro(url);
+    }
+
+    boolean manejar(String url) {
+        if (url == null) return false;
+        if (url.startsWith("soren://home")) { irHome(); return true; }
+        if (url.startsWith("soren://buscar?q=")) {
+            try { buscar(URLDecoder.decode(url.substring(17), "UTF-8")); } catch (Exception e) {}
+            return true;
+        }
+        if (esPago(url)) { mostrarGratis(); return true; }
+        if (esPirata(url)) { mostrarPirata(); return true; }
+        if (bloqueadoPorEscudo(url)) { mostrarEscudo(); return true; }
+        return false;
     }
 
     void buscar(String q) {
@@ -122,6 +190,7 @@ public class MainActivity extends Activity {
             + "<a href='https://www.youtube.com/results?search_query=" + e + "'><b>▶️ YouTube</b><br><small>Videos de " + q + "</small></a>"
             + "<a href='https://www.tiktok.com/search?q=" + e + "'><b>🎵 TikTok</b><br><small>Videos cortos de " + q + "</small></a>"
             + "<a href='https://listado.mercadolibre.cl/" + e + "'><b>🛍️ Mercado Libre</b><br><small>Comprar " + q + "</small></a>"
+            + "<a href='soren://home'><b>🏠 Volver a tu diseño</b></a>"
             + "</body></html>";
             web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
         } catch (Exception ex) {}
@@ -133,7 +202,7 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.parseColor("#0b0714"));
 
-        LinearLayout bar = new LinearLayout(this);
+        bar = new LinearLayout(this);
         bar.setPadding(18, 28, 18, 14);
         bar.setGravity(Gravity.CENTER_VERTICAL);
 
@@ -141,10 +210,11 @@ public class MainActivity extends Activity {
         logo.setText("SOREN ");
         logo.setTextColor(Color.WHITE);
         logo.setTextSize(19);
+        logo.setOnClickListener(v -> irHome());
         bar.addView(logo);
 
         input = new EditText(this);
-        input.setHint("Buscar en Soren");
+        input.setHint("Aquí comienza tu historia...");
         input.setTextColor(Color.WHITE);
         input.setHintTextColor(Color.LTGRAY);
         input.setSingleLine(true);
@@ -160,19 +230,17 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                String url = request.getUrl().toString();
-                if (esPago(url)) { mostrarGratis(); return true; }
-                if (esPirata(url)) { mostrarPirata(); return true; }
-                if (bloqueadoPorEscudo(url)) { mostrarEscudo(); return true; }
-                return false;
+                return manejar(request.getUrl().toString());
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (esPago(url)) { mostrarGratis(); return true; }
-                if (esPirata(url)) { mostrarPirata(); return true; }
-                if (bloqueadoPorEscudo(url)) { mostrarEscudo(); return true; }
-                return false;
+                return manejar(url);
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                bar.setVisibility(url != null && url.contains("android_asset") ? View.GONE : View.VISIBLE);
             }
         });
         WebSettings s = web.getSettings();
@@ -189,7 +257,7 @@ public class MainActivity extends Activity {
         });
 
         setContentView(root);
-        web.loadDataWithBaseURL(null, home(), "text/html", "UTF-8", null);
+        irHome();
     }
 
     @Override public void onBackPressed() {
