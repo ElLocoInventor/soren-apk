@@ -1,4 +1,5 @@
 package com.soren.app;
+import com.soren.app.seguridad.EscudoSoren;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -83,18 +84,32 @@ public class MainActivity extends Activity {
             "Bloqueamos esa página de piratería.<br><br>Soren es limpio: sin juegos pirateados, sin películas pirateadas y sin cracks.");
     }
 
+    void mostrarEscudo() {
+        mostrarPagina("🛡️ ESCUDO SOREN",
+            "Bloqueamos esa página porque no es segura.<br><br>Soren te protege.");
+    }
+
+    boolean bloqueadoPorEscudo(String url) {
+        if (url == null) return false;
+        if (EscudoSoren.debeExpulsar(url)) return true;
+        return !EscudoSoren.esSeguro(url);
+    }
+
     void buscar(String q) {
         q = q.trim();
         if (q.isEmpty()) return;
         String low = q.toLowerCase();
         if (esPago(low)) { mostrarGratis(); return; }
         if (esPirata(low)) { mostrarPirata(); return; }
+        if (EscudoSoren.debeExpulsar(low)) { mostrarEscudo(); return; }
         if (low.contains("porno") || low.contains("xxx") || low.contains("onlyfans") || low.contains("hentai")) {
             mostrarPagina("🛡️ SOREN TE PROTEGE", "Contenido bloqueado. Soren es limpio.");
             return;
         }
         if (q.contains(".") && !q.contains(" ")) {
-            web.loadUrl(q.startsWith("http") ? q : "https://" + q);
+            String url = q.startsWith("http") ? q : "https://" + q;
+            if (bloqueadoPorEscudo(url)) { mostrarEscudo(); return; }
+            web.loadUrl(url);
             return;
         }
         try {
@@ -148,6 +163,7 @@ public class MainActivity extends Activity {
                 String url = request.getUrl().toString();
                 if (esPago(url)) { mostrarGratis(); return true; }
                 if (esPirata(url)) { mostrarPirata(); return true; }
+                if (bloqueadoPorEscudo(url)) { mostrarEscudo(); return true; }
                 return false;
             }
 
@@ -155,6 +171,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (esPago(url)) { mostrarGratis(); return true; }
                 if (esPirata(url)) { mostrarPirata(); return true; }
+                if (bloqueadoPorEscudo(url)) { mostrarEscudo(); return true; }
                 return false;
             }
         });
