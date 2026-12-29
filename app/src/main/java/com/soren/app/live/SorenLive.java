@@ -9,7 +9,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.widget.Toast;
-import com.soren.app.seguridad.PatronCreador;
+import com.soren.app.seguridad.PatronSoren;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -25,8 +25,10 @@ public class SorenLive {
 
     static boolean esTelefonoCreador(Activity activity) {
         SharedPreferences p = activity.getSharedPreferences(
+            "soren_patron", Context.MODE_PRIVATE);
+        SharedPreferences viejo = activity.getSharedPreferences(
             "soren_creador", Context.MODE_PRIVATE);
-        return p.contains("patron");
+        return p.contains("patron") || viejo.contains("patron");
     }
 
     public static void revisar(Activity activity) {
@@ -45,10 +47,9 @@ public class SorenLive {
                 if (nueva > actual && !apk.isEmpty()) {
                     activity.runOnUiThread(() -> {
                         if (esTelefonoCreador(activity)) {
-                            // Solo a ti: patron automatico
-                            PatronCreador.mostrar(activity);
+                            PatronSoren.mostrar(activity, () ->
+                                descargarEInstalar(activity, apk));
                         } else {
-                            // A los demas: actualizacion normal, sin patron
                             new AlertDialog.Builder(activity)
                                 .setTitle("🦅 Soren Live")
                                 .setMessage("Hay una version nueva: " + nombre
