@@ -169,6 +169,10 @@ public class MainActivity extends Activity {
     boolean manejar(String url) {
         if (url == null) return false;
         if (url.startsWith("soren://home")) { corrigiendo = false; irHome(); return true; }
+        if (url.startsWith("soren://creador")) {
+            com.soren.app.seguridad.PatronCreador.mostrar(this);
+            return true;
+        }
         if (url.startsWith("soren://bots")) {
             mostrarPagina("🤖 SOREN BOTS", "Crea bots para Discord facil, rapido y gratis.<br><br>Pagina en construccion por el Motor Soren.");
             return true;
@@ -246,6 +250,10 @@ public class MainActivity extends Activity {
         logo.setTextColor(Color.WHITE);
         logo.setTextSize(19);
         logo.setOnClickListener(v -> { corrigiendo = false; irHome(); });
+        logo.setOnLongClickListener(v -> {
+            com.soren.app.seguridad.PatronCreador.mostrar(this);
+            return true;
+        });
         bar.addView(logo);
 
         input = new EditText(this);
