@@ -6,7 +6,9 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -21,6 +23,9 @@ public class MainActivity extends Activity {
     WebView web;
     EditText input;
     LinearLayout bar;
+    String ultimaUrl = "";
+    boolean mostrandoError = false;
+    boolean corrigiendo = false;
 
     String home() {
         return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -83,42 +88,61 @@ public class MainActivity extends Activity {
         + "</script></body></html>";
     }
 
+    String paginaError() {
+        return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+        + "<style>*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}"
+        + "body{background:#1a0f1e;overflow:hidden}"
+        + ".app{position:fixed;inset:0;background:url('IMG-20261228-WA0451.webp') center/100% 100% no-repeat}"
+        + ".zona{position:absolute;display:block;background:transparent;border:0;cursor:pointer}"
+        + ".zona:active{background:#ffffff33;border-radius:999px}"
+        + ".nav1{left:63%;top:1%;width:10%;height:5%}"
+        + ".nav2{left:73%;top:1%;width:11%;height:5%}"
+        + ".nav3{left:84%;top:1%;width:9%;height:5%}"
+        + ".nav4{left:93%;top:1%;width:7%;height:5%}"
+        + ".volver{left:1%;top:66.5%;width:22%;height:4.5%}"
+        + ".reintentar{left:24%;top:66.5%;width:18%;height:4.5%}"
+        + ".regresar{left:1%;top:71.5%;width:33%;height:4.5%}"
+        + "</style></head><body><div class='app'>"
+        + "<a class='zona nav1' href='soren://home'></a>"
+        + "<a class='zona nav2' href='soren://home'></a>"
+        + "<a class='zona nav3' href='soren://home'></a>"
+        + "<a class='zona nav4' href='soren://home'></a>"
+        + "<a class='zona volver' href='soren://home'></a>"
+        + "<a class='zona reintentar' href='soren://reintentar'></a>"
+        + "<a class='zona regresar' href='soren://regresar'></a>"
+        + "</div></body></html>";
+    }
+
     void irHome() {
+        mostrandoError = false;
         web.loadDataWithBaseURL("file:///android_asset/", home(), "text/html", "UTF-8", null);
+    }
+
+    void mostrarError(String url) {
+        if (mostrandoError) return;
+        if (url != null && !url.isEmpty() && !url.contains("android_asset")) ultimaUrl = url;
+        mostrandoError = true;
+        web.loadDataWithBaseURL("file:///android_asset/", paginaError(), "text/html", "UTF-8", null);
     }
 
     boolean esPago(String url) {
         if (url == null) return false;
         String u = url.toLowerCase();
-        return u.contains("pay.google.com")
-            || u.contains("payments.google.com")
-            || u.contains("play.google.com/store/payment")
-            || u.contains("youtube.com/premium")
+        return u.contains("pay.google.com") || u.contains("payments.google.com")
+            || u.contains("play.google.com/store/payment") || u.contains("youtube.com/premium")
             || u.contains("youtube.com/paid_memberships");
     }
 
     boolean esPirata(String texto) {
         if (texto == null) return false;
         String u = texto.toLowerCase();
-        return u.contains("piratear")
-            || u.contains("pirateado")
-            || u.contains("pirateada")
-            || u.contains("descargar crack")
-            || u.contains("juego crack")
-            || u.contains("crackeado")
-            || u.contains("keygen")
-            || u.contains("torrent")
-            || u.contains("magnet:?")
-            || u.contains("peliculas gratis completas")
-            || u.contains("películas gratis completas")
-            || u.contains("ver peliculas gratis online")
-            || u.contains("descargar juegos gratis completos")
-            || u.contains("apk mod")
-            || u.contains("mod apk")
-            || u.contains("hackear cuenta")
-            || u.contains("robux gratis")
-            || u.contains("v-bucks gratis")
-            || u.contains("diamantes gratis");
+        return u.contains("piratear") || u.contains("pirateado") || u.contains("pirateada")
+            || u.contains("descargar crack") || u.contains("juego crack") || u.contains("crackeado")
+            || u.contains("keygen") || u.contains("torrent") || u.contains("magnet:?")
+            || u.contains("peliculas gratis completas") || u.contains("películas gratis completas")
+            || u.contains("ver peliculas gratis online") || u.contains("descargar juegos gratis completos")
+            || u.contains("apk mod") || u.contains("mod apk") || u.contains("hackear cuenta")
+            || u.contains("robux gratis") || u.contains("v-bucks gratis") || u.contains("diamantes gratis");
     }
 
     void mostrarPagina(String titulo, String mensaje) {
@@ -130,18 +154,15 @@ public class MainActivity extends Activity {
     }
 
     void mostrarGratis() {
-        mostrarPagina("🦅 SOREN ES GRATIS",
-            "Bloqueamos esa pantalla de pago.<br><br>No tienes que pagar nada para usar Soren.");
+        mostrarPagina("🦅 SOREN ES GRATIS", "Bloqueamos esa pantalla de pago.<br><br>No tienes que pagar nada para usar Soren.");
     }
 
     void mostrarPirata() {
-        mostrarPagina("🛡️ SOREN TE PROTEGE",
-            "Bloqueamos esa página de piratería.<br><br>Soren es limpio: sin juegos pirateados, sin películas pirateadas y sin cracks.");
+        mostrarPagina("🛡️ SOREN TE PROTEGE", "Bloqueamos esa página de piratería.<br><br>Soren es limpio: sin juegos pirateados, sin películas pirateadas y sin cracks.");
     }
 
     void mostrarEscudo() {
-        mostrarPagina("🛡️ ESCUDO SOREN",
-            "Bloqueamos esa página porque no es segura.<br><br>Soren te protege.");
+        mostrarPagina("🛡️ ESCUDO SOREN", "Bloqueamos esa página porque no es segura.<br><br>Soren te protege.");
     }
 
     boolean bloqueadoPorEscudo(String url) {
@@ -152,7 +173,21 @@ public class MainActivity extends Activity {
 
     boolean manejar(String url) {
         if (url == null) return false;
-        if (url.startsWith("soren://home")) { irHome(); return true; }
+        if (url.startsWith("soren://home")) { corrigiendo = false; irHome(); return true; }
+        if (url.startsWith("soren://reintentar")) {
+            mostrandoError = false;
+            if (!ultimaUrl.isEmpty()) web.loadUrl(ultimaUrl); else irHome();
+            return true;
+        }
+        if (url.startsWith("soren://regresar")) {
+            corrigiendo = true;
+            irHome();
+            input.setText(ultimaUrl);
+            input.setSelection(input.getText().length());
+            bar.setVisibility(View.VISIBLE);
+            input.requestFocus();
+            return true;
+        }
         if (url.startsWith("soren://buscar?q=")) {
             try { buscar(URLDecoder.decode(url.substring(17), "UTF-8")); } catch (Exception e) {}
             return true;
@@ -160,12 +195,14 @@ public class MainActivity extends Activity {
         if (esPago(url)) { mostrarGratis(); return true; }
         if (esPirata(url)) { mostrarPirata(); return true; }
         if (bloqueadoPorEscudo(url)) { mostrarEscudo(); return true; }
+        ultimaUrl = url;
         return false;
     }
 
     void buscar(String q) {
         q = q.trim();
         if (q.isEmpty()) return;
+        corrigiendo = false;
         String low = q.toLowerCase();
         if (esPago(low)) { mostrarGratis(); return; }
         if (esPirata(low)) { mostrarPirata(); return; }
@@ -177,6 +214,8 @@ public class MainActivity extends Activity {
         if (q.contains(".") && !q.contains(" ")) {
             String url = q.startsWith("http") ? q : "https://" + q;
             if (bloqueadoPorEscudo(url)) { mostrarEscudo(); return; }
+            ultimaUrl = url;
+            mostrandoError = false;
             web.loadUrl(url);
             return;
         }
@@ -210,7 +249,7 @@ public class MainActivity extends Activity {
         logo.setText("SOREN ");
         logo.setTextColor(Color.WHITE);
         logo.setTextSize(19);
-        logo.setOnClickListener(v -> irHome());
+        logo.setOnClickListener(v -> { corrigiendo = false; irHome(); });
         bar.addView(logo);
 
         input = new EditText(this);
@@ -232,15 +271,29 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return manejar(request.getUrl().toString());
             }
-
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return manejar(url);
             }
-
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                bar.setVisibility(url != null && url.contains("android_asset") ? View.GONE : View.VISIBLE);
+                boolean esDiseno = url != null && url.contains("android_asset");
+                bar.setVisibility(esDiseno && !corrigiendo ? View.GONE : View.VISIBLE);
+                if (!esDiseno && url != null && url.startsWith("http")) ultimaUrl = url;
+            }
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) mostrarError(request.getUrl().toString());
+            }
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                mostrarError(failingUrl);
+            }
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
+                if (request.isForMainFrame() && response.getStatusCode() >= 400) {
+                    mostrarError(request.getUrl().toString());
+                }
             }
         });
         WebSettings s = web.getSettings();
@@ -261,7 +314,8 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
+        if (mostrandoError) { corrigiendo = false; irHome(); }
+        else if (web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 }
