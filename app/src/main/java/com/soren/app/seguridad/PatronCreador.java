@@ -3,9 +3,12 @@ package com.soren.app.seguridad;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.drawable.BitmapDrawable;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -14,6 +17,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.io.InputStream;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 
@@ -22,6 +26,14 @@ public class PatronCreador {
     public static void mostrar(Activity a) {
         FrameLayout fondo = new FrameLayout(a);
         fondo.setBackgroundColor(Color.parseColor("#071a33"));
+
+        try {
+            InputStream entrada = a.getAssets().open("IMG-20261229-WA0107.jpg");
+            Bitmap imagen = BitmapFactory.decodeStream(entrada);
+            entrada.close();
+            fondo.setBackground(new BitmapDrawable(a.getResources(), imagen));
+        } catch (Exception e) {
+        }
 
         LinearLayout caja = new LinearLayout(a);
         caja.setOrientation(LinearLayout.VERTICAL);
