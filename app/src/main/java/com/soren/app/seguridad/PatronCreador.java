@@ -24,6 +24,12 @@ import java.util.ArrayList;
 public class PatronCreador {
 
     public static void mostrar(Activity a) {
+        SharedPreferences p =
+            a.getSharedPreferences("soren_creador", Context.MODE_PRIVATE);
+
+        // Si este teléfono no es el del Creador, no aparece nada.
+        if (!p.contains("patron")) return;
+
         FrameLayout fondo = new FrameLayout(a);
         fondo.setBackgroundColor(Color.parseColor("#071a33"));
 
@@ -48,6 +54,7 @@ public class PatronCreador {
         caja.addView(titulo);
 
         TextView aviso = new TextView(a);
+        aviso.setText("Hay una actualización.\nDibuja tu patrón");
         aviso.setTextColor(Color.WHITE);
         aviso.setTextSize(16);
         aviso.setGravity(Gravity.CENTER);
@@ -65,12 +72,6 @@ public class PatronCreador {
 
         fondo.addView(caja);
         a.addContentView(fondo, new FrameLayout.LayoutParams(-1, -1));
-
-        SharedPreferences p =
-            a.getSharedPreferences("soren_creador", Context.MODE_PRIVATE);
-        aviso.setText(p.contains("patron")
-            ? "Dibuja tu patrón una vez"
-            : "Crea tu patrón de creador");
     }
 
     static String hash(String texto) {
@@ -90,7 +91,6 @@ public class PatronCreador {
         Paint linea = new Paint(Paint.ANTI_ALIAS_FLAG);
         ArrayList<Integer> elegidos = new ArrayList<>();
         float dedoX = -1, dedoY = -1;
-        String primero = "";
         TextView aviso;
         FrameLayout fondo;
 
@@ -146,30 +146,13 @@ public class PatronCreador {
         }
 
         void terminar() {
-            if (elegidos.size() < 4) {
-                aviso.setText("Usa por lo menos 4 puntitos");
-                return;
-            }
-
             StringBuilder s = new StringBuilder();
             for (int i : elegidos) s.append(i);
-            String patron = s.toString();
 
             SharedPreferences p = getContext()
                 .getSharedPreferences("soren_creador", Context.MODE_PRIVATE);
 
-            if (!p.contains("patron")) {
-                if (primero.isEmpty()) {
-                    primero = patron;
-                    aviso.setText("Dibújalo de nuevo para confirmar");
-                } else if (primero.equals(patron)) {
-                    p.edit().putString("patron", hash(patron)).apply();
-                    abrirPanel();
-                } else {
-                    primero = "";
-                    aviso.setText("No coincidió, créalo de nuevo");
-                }
-            } else if (hash(patron).equals(p.getString("patron", ""))) {
+            if (hash(s.toString()).equals(p.getString("patron", ""))) {
                 abrirPanel();
             } else {
                 aviso.setText("Patrón incorrecto");
