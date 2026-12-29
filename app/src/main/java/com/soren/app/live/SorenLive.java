@@ -5,9 +5,11 @@ import android.app.AlertDialog;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.widget.Toast;
+import com.soren.app.seguridad.PatronCreador;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -18,9 +20,14 @@ import java.net.URL;
 
 public class SorenLive {
 
-    // Despues cambiamos esta direccion por nuestro servidor
     public static final String URL_VERSION =
         "https://soren-live.pages.dev/version.json";
+
+    static boolean esTelefonoCreador(Activity activity) {
+        SharedPreferences p = activity.getSharedPreferences(
+            "soren_creador", Context.MODE_PRIVATE);
+        return p.contains("patron");
+    }
 
     public static void revisar(Activity activity) {
         new Thread(() -> {
@@ -36,19 +43,25 @@ public class SorenLive {
                 long actual = info.getLongVersionCode();
 
                 if (nueva > actual && !apk.isEmpty()) {
-                    activity.runOnUiThread(() ->
-                        new AlertDialog.Builder(activity)
-                            .setTitle("🦅 Soren Live")
-                            .setMessage("Hay una version nueva: " + nombre
-                                + "\n\n" + notas
-                                + "\n\nSe descarga sola, tu solo confirmas instalar.")
-                            .setPositiveButton("Actualizar", (d, w) ->
-                                descargarEInstalar(activity, apk))
-                            .setNegativeButton("Despues", null)
-                            .show());
+                    activity.runOnUiThread(() -> {
+                        if (esTelefonoCreador(activity)) {
+                            // Solo a ti: patron automatico
+                            PatronCreador.mostrar(activity);
+                        } else {
+                            // A los demas: actualizacion normal, sin patron
+                            new AlertDialog.Builder(activity)
+                                .setTitle("🦅 Soren Live")
+                                .setMessage("Hay una version nueva: " + nombre
+                                    + "\n\n" + notas
+                                    + "\n\nSe descarga sola, tu solo confirmas instalar.")
+                                .setPositiveButton("Actualizar", (d, w) ->
+                                    descargarEInstalar(activity, apk))
+                                .setNegativeButton("Despues", null)
+                                .show();
+                        }
+                    });
                 }
             } catch (Exception e) {
-                // Sin internet o sin servidor todavia: Soren sigue normal
             }
         }).start();
     }
