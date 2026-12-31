@@ -11,7 +11,7 @@ boolean mostrandoError=false,corrigiendo=false;
 String home(){return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>"
 +"*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}"
 +"body{background:#05030d;color:#fff;overflow:hidden}"
-+".app{position:fixed;inset:0;height:100dvh;background:url('IMG-20261229-WA0012.webp') center/100% 100% no-repeat}"
++".app{position:fixed;inset:0;height:100dvh;background:url('elisya.jpg') center/100% 100% no-repeat}"
 +".zona{position:absolute;background:transparent;border:0;z-index:1}.zona:active{background:#ffffff22;border-radius:24px}"
 +"form{position:absolute;left:6%;top:25.8%;width:88%;height:6.4%;display:flex;align-items:center;z-index:10}"
 +".tapa{display:none;position:absolute;inset:12% 0;background:linear-gradient(90deg,#160b2e,#241145);border:1px solid #ffffff33;border-radius:999px;z-index:-1}"
